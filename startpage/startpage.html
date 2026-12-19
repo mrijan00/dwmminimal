@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>start</title>
+<style>
+  /* Install "Terminess Nerd Font Mono" on your system (nerdfonts.com) and it will be picked up. */
+  :root {
+    --bg: #000;
+    --fg: #e8e8e8;
+    --mid: #8a8a8a;
+    --dim: #4a4a4a;
+    --line: #1c1c1c;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Terminess Nerd Font Mono", "TerminessNerdFontMono-Regular", "Terminess Nerd Font", "Terminus", ui-monospace, monospace;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* left block: clock + search bar. idle = centered, open = slides left */
+  #left {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: left .45s var(--ease), transform .45s var(--ease);
+  }
+  body.open #left { left: 7vw; transform: translate(0, -50%); }
+
+  #clock {
+    font-size: clamp(3.5rem, 12vw, 12rem);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    white-space: nowrap;
+    transition: font-size .45s var(--ease);
+  }
+  body.open #clock { font-size: clamp(3rem, 8.5vw, 8rem); }
+  #clock .s, #clock .c { color: var(--dim); }
+
+  /* search bar sits under the clock */
+  #searchwrap {
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition: max-height .4s var(--ease), margin-top .4s var(--ease), opacity .25s ease .1s;
+  }
+  body.open #searchwrap { max-height: 5rem; margin-top: 1.8rem; opacity: 1; pointer-events: auto; }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    border-bottom: 1px solid var(--dim);
+  }
+  .bar:focus-within { border-bottom-color: var(--fg); }
+
+  #chip {
+    display: none;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 1.15rem;
+    padding: 0 .6rem;
+    line-height: 1.9rem;
+    white-space: nowrap;
+  }
+  #chip.on { display: block; }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--fg);
+    font: inherit;
+    outline: none;
+    caret-color: var(--fg);
+  }
+  input::placeholder { color: var(--dim); }
+  #search { font-size: 1.5rem; padding: .6rem 0; }
+
+  /* right panel: filter above the list */
+  #panel {
+    position: absolute;
+    top: 50%;
+    right: 7vw;
+    width: min(400px, 38vw);
+    opacity: 0;
+    transform: translate(12px, -50%);
+    pointer-events: none;
+    transition: opacity .25s ease .1s, transform .35s ease .1s;
+  }
+  body.open #panel { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+
+  #filterbar { border-bottom: 1px solid var(--line); }
+  #filterbar:focus-within { border-bottom-color: var(--mid); }
+  #filter { font-size: 1.2rem; padding: .5rem 0; color: var(--mid); }
+  #filter:focus { color: var(--fg); }
+
+  #sites {
+    list-style: none;
+    margin-top: .7rem;
+    max-height: 40vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dim) transparent;
+  }
+  #sites::-webkit-scrollbar { width: 4px; }
+  #sites::-webkit-scrollbar-thumb { background: var(--dim); }
+  #sites a {
+    display: block;
+    color: var(--mid);
+    text-decoration: none;
+    font-size: 1.2rem;
+    padding: .3rem 0 .3rem .9rem;
+    border-left: 1px solid transparent;
+  }
+  #sites a:hover, #sites a:focus-visible { color: var(--fg); border-left-color: var(--fg); outline: none; }
+  #empty { color: var(--dim); font-size: 1.2rem; padding: .3rem 0 .3rem .9rem; display: none; }
+
+  @media (max-width: 800px) {
+    #clock { font-size: clamp(2.5rem, 15vw, 6rem); }
+    body.open #clock { font-size: clamp(2.5rem, 12vw, 5rem); }
+    body.open #left { left: 6vw; right: 6vw; top: 24%; }
+    #panel { left: 6vw; right: 6vw; width: auto; top: 64%; }
+    #sites { max-height: 30vh; }
+  }
+</style>
+</head>
+<body>
+
+<div id="left">
+  <div id="clock" aria-live="off"></div>
+  <div id="searchwrap">
+    <div class="bar">
+      <span id="chip"></span>
+      <input id="search" type="text" autocomplete="off" spellcheck="false" placeholder="search" aria-label="Search">
+    </div>
+  </div>
+</div>
+
+<div id="panel">
+  <div class="bar" id="filterbar">
+    <input id="filter" type="text" autocomplete="off" spellcheck="false" placeholder="filter sites" aria-label="Filter sites">
+  </div>
+  <ul id="sites"></ul>
+  <div id="empty">no match</div>
+</div>
+
+<script>
+  /* ───────── EDIT YOUR SITES HERE ───────── */
+  const SITES = [
+    { name: "github",    url: "https://github.com" },
+    { name: "gmail",     url: "https://mail.google.com" },
+    { name: "reddit",    url: "https://www.reddit.com" },
+    { name: "youtube",   url: "https://www.youtube.com" },
+    { name: "wallhaven", url: "https://wallhaven.cc" },
+    { name: "wikipedia", url: "https://en.wikipedia.org" },
+    { name: "archwiki",  url: "https://wiki.archlinux.org" },
+    { name: "hackernews",url: "https://news.ycombinator.com" },
+    { name: "twitch",    url: "https://www.twitch.tv" },
+    { name: "spotify",   url: "https://open.spotify.com" },
+    { name: "drive",     url: "https://drive.google.com" },
+    { name: "maps",      url: "https://maps.google.com" },
+  ];
+
+  /* ───────── SEARCH KEYWORDS ───────── */
+  const ENGINES = {
+    rr:  { label: "reddit",    url: "https://www.reddit.com/search/?q=" },
+    yy:  { label: "youtube",   url: "https://www.youtube.com/results?search_query=" },
+    "!": { label: "google",    url: "https://www.google.com/search?q=" },
+    ww:  { label: "wallhaven", url: "https://wallhaven.cc/search?q=" },
+    wk:  { label: "wikipedia", url: "https://en.wikipedia.org/w/index.php?search=" },
+  };
+  const DEFAULT_URL = "https://duckduckgo.com/?q=";
+
+  /* ───────── clock ───────── */
+  const clock = document.getElementById("clock");
+  const pad = n => String(n).padStart(2, "0");
+  function tick() {
+    const d = new Date();
+    clock.innerHTML =
+      `${pad(d.getHours())}<span class="c">:</span>${pad(d.getMinutes())}<span class="c">:</span><span class="s">${pad(d.getSeconds())}</span>`;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ───────── favourites ───────── */
+  const list = document.getElementById("sites");
+  const empty = document.getElementById("empty");
+  const filter = document.getElementById("filter");
+  const items = SITES.map(s => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = s.url;
+    a.textContent = s.name;
+    li.appendChild(a);
+    list.appendChild(li);
+    return { li, a, name: s.name.toLowerCase() };
+  });
+  const visible = () => items.filter(it => it.li.style.display !== "none");
+  function applyFilter() {
+    const q = filter.value.trim().toLowerCase();
+    let shown = 0;
+    for (const it of items) {
+      const hit = !q || it.name.includes(q);
+      it.li.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    }
+    empty.style.display = shown ? "none" : "block";
+  }
+  filter.addEventListener("input", applyFilter);
+  filter.addEventListener("keydown", e => {
+    const first = visible()[0];
+    if (e.key === "Enter" && first) location.href = first.a.href;
+    else if (e.key === "ArrowDown" && first) { e.preventDefault(); first.a.focus(); }
+  });
+  list.addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const vis = visible();
+    const i = vis.findIndex(it => it.a === document.activeElement);
+    const next = vis[i + (e.key === "ArrowDown" ? 1 : -1)];
+    if (next) next.a.focus(); else if (e.key === "ArrowUp") filter.focus();
+  });
+
+  /* ───────── open / close ───────── */
+  const input = document.getElementById("search");
+  const chip = document.getElementById("chip");
+  const isOpen = () => document.body.classList.contains("open");
+  function open() { document.body.classList.add("open"); input.focus(); }
+  function close() {
+    document.body.classList.remove("open");
+    input.value = ""; filter.value = "";
+    setEngine(null); applyFilter();
+    document.activeElement.blur();
+  }
+  document.addEventListener("keydown", e => {
+    if (e.key === " " && !isOpen() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      open();
+    } else if (e.key === "Escape" && isOpen()) {
+      close();
+    }
+  });
+  document.addEventListener("click", e => {
+    if (isOpen() && !e.target.closest("#panel, #searchwrap")) close();
+  });
+
+  /* ───────── search + engine indicator ───────── */
+  let active = null;
+  function setEngine(engine) {
+    active = engine;
+    chip.textContent = engine ? engine.label : "";
+    chip.classList.toggle("on", !!engine);
+  }
+
+  // typing a keyword ("rr ", "yy ", "ww ", "wk ", or "!") turns it into the tag
+  // and removes it from the input, so only the query itself stays in the bar
+  input.addEventListener("input", () => {
+    if (active) return;
+    const v = input.value;
+    if (v[0] === "!") {
+      setEngine(ENGINES["!"]);
+      input.value = v.slice(1).replace(/^\s+/, "");
+      return;
+    }
+    const m = v.match(/^(\S+)\s+(.*)$/);
+    if (m && ENGINES[m[1].toLowerCase()]) {
+      setEngine(ENGINES[m[1].toLowerCase()]);
+      input.value = m[2];
+    }
+  });
+
+  function go() {
+    const text = input.value.trim();
+    if (!text) return;
+    if (active) return location.href = active.url + encodeURIComponent(text);
+    if (/^(https?:\/\/)?[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(text)) {
+      return location.href = /^https?:\/\//i.test(text) ? text : "https://" + text;
+    }
+    location.href = DEFAULT_URL + encodeURIComponent(text);
+  }
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") go();
+    // backspace on an empty bar removes the tag
+    else if (e.key === "Backspace" && active && input.value === "") setEngine(null);
+  });
+</script>
+</body>
+</html>

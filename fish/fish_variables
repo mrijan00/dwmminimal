@@ -1,0 +1,6 @@
+# This file contains fish universal variable definitions.
+# VERSION: 3.0
+SETUVAR --export EZA_COLORS:di\x3d36\x3a\x2a\x2ezip\x3d31
+SETUVAR TERMINAL:/usr/local/bin/st
+SETUVAR __fish_initialized:4300
+SETUVAR fish_user_paths:/home/mrijann/\x2enpm\x2dglobal/bin\x1e/home/mrijann/\x2elocal/bin\x1e/home/mrijann/\x2enimble/bin\x1e/home/mrijann/\x2ecargo/bin

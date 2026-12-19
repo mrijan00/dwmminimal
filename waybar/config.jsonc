@@ -1,0 +1,49 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 26,
+  "spacing": 8,
+
+  "modules-left": ["custom/workspaces"],
+  "modules-center": ["sway/window", "wlr/taskbar"],
+  "modules-right": ["network", "battery", "clock"],
+
+  "custom/workspaces": {
+    "format": "{}",
+    "exec": "printf 'i  ii  iii  iv  v\\n'",
+    "interval": "once"
+  },
+
+  "hyprland/window": {
+    "format": "{}",
+    "max-length": 60
+  },
+
+  "sway/window": {
+    "format": "{}",
+    "max-length": 60
+  },
+
+  "network": {
+    "format-wifi": "|{essid}|",
+    "format-disconnected": "|-/-|",
+    "format-ethernet": "|-/-|",
+    "interval": 5,
+    "tooltip": false
+  },
+
+  "battery": {
+    "format": "{{capacity}%}",
+    "format-charging": "{[{capacity}%]}",
+    "format-plugged": "{[{capacity}%]}",
+    "format-full": "{{capacity}%}",
+    "interval": 10,
+    "tooltip": false
+  },
+
+  "clock": {
+    "format": "{:%H:%M}",
+    "interval": 30,
+    "tooltip": false
+  }
+}

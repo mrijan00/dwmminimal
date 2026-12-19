@@ -1,0 +1,38 @@
+* {
+  border: none;
+  border-radius: 0;
+  font-family: monospace;
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+#custom-workspaces {
+  padding-left: 10px;
+  padding-right: 10px;
+  color: #ffffff;
+}
+
+window#waybar.empty #window {
+  background-color: transparent;
+}
+
+#window {
+  color: #ffffff;
+}
+
+#network,
+#battery,
+#clock {
+  padding-left: 6px;
+  padding-right: 6px;
+  color: #ffffff;
+}
+
+#clock {
+  padding-right: 10px;
+}

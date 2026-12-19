@@ -1,0 +1,46 @@
+#
+# Monochrome Rounded Theme
+# Supported: GTK 2.0
+#
+
+gtk-theme-name = "MonochromeRounded"
+
+# Illustrative settings for basic rounded corners
+# (Compatibility varies by GTK 2 engine used)
+engine-settings = {
+    gtk-theme-name = "MonochromeRounded"
+    radii-radius = 12px;  # Illustrative setting
+}
+
+style "monochrome-rounded-default" {
+    # Pure Black Background
+    bg[NORMAL]      = "#000000"
+    bg[PRELIGHT]    = "#111111"
+    bg[ACTIVE]      = "#222222"
+    bg[SELECTED]    = "#333333"
+    bg[INSENSITIVE] = "#050505"
+
+    # White Foreground
+    fg[NORMAL]      = "#ffffff"
+    fg[PRELIGHT]    = "#ffffff"
+    fg[ACTIVE]      = "#ffffff"
+    fg[SELECTED]    = "#ffffff"
+    fg[INSENSITIVE] = "#555555"
+
+    # Base colors (for text areas/file views)
+    base[NORMAL]      = "#000000"
+    base[PRELIGHT]    = "#111111"
+    base[ACTIVE]      = "#222222"
+    base[SELECTED]    = "#333333"
+    base[INSENSITIVE] = "#050505"
+
+    # Text colors
+    text[NORMAL]      = "#ffffff"
+    text[PRELIGHT]    = "#ffffff"
+    text[ACTIVE]      = "#ffffff"
+    text[SELECTED]    = "#ffffff"
+    text[INSENSITIVE] = "#555555"
+}
+
+# Apply the style globally
+class "GtkWidget" style "monochrome-rounded-default"

@@ -1,0 +1,64 @@
+/*
+ * Monochrome Rounded Theme
+ * Supported: GTK 3.0+
+ */
+
+@define-color bg_color #000000;
+@define-color fg_color #ffffff;
+@define-color base_color #000000;
+@define-color text_color #ffffff;
+@define-color selected_bg_color #333333;
+@define-color selected_fg_color #ffffff;
+@define-color borders #2a2a2a;
+
+/* Global Background/Foreground */
+* {
+    background-color: @bg_color;
+    color: @fg_color;
+    border-color: @borders;
+}
+
+/* 12px Rounded Corners for Main Windows */
+window, dialog, .background {
+    border-radius: 12px;
+}
+
+/* Rounded Corners for Headers/Toolbars/Sidebars */
+headerbar, .header-bar, .sidebar {
+    border-radius: 12px 12px 0 0;
+}
+
+/* Views (like File Manager file lists) */
+iconview, treeview, textview {
+    background-color: @base_color;
+    color: @text_color;
+}
+
+/* File Manager Sidepane */
+.sidebar, toolbar, headerbar {
+    background-color: #000000;
+}
+
+/* Selections */
+selected, *:selected {
+    background-color: @selected_bg_color;
+    color: @selected_fg_color;
+}
+
+/* Input fields */
+entry, text, spinbutton {
+    background-color: #0d0d0d;
+    color: @text_color;
+    border: 1px solid @borders;
+}
+
+/* --- White Icon Colorization --- */
+/* This section attempts to force monochrome icons by colorizing them white */
+image {
+    color: @fg_color;
+}
+
+/* Specifically target standard folder icons */
+icons {
+    color: @fg_color;
+}
