@@ -30,6 +30,7 @@ alias make-status="cd ~/.config/suckless/slstatus/ && doas make clean install &&
 starship init fish | source
 export PATH=$HOME/.nimble/bin:$PATH
 fish_add_path ~/.nimble/bin
+fish_add_path $HOME/.cargo/bin
 
 set -g fish_color_keyword ff659a --bold    
 set -g fish_color_command ae83ff --underline    
